@@ -37,19 +37,11 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # Babson Bean Café Finder
+    # Welcome to Babson Bean Café ☕
+    **Find the right pick for your mood and budget.**
 
-    Type what you want, such as "I want a coffee under $5" or "I want a cappuccino". The AI step reads your sentence and pulls out a product keyword and an optional max price. The code checks those values, then a parameterized SQL query joins `products` with `nutrition_facts` and returns matches.
-
-    Only products that have a real USDA nutrition match are returned, so this first version does not cover the whole menu.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Set it up once**, as notebook 9 describes: `.env` in the root folder needs `OPENROUTER_API_KEY`, and `.gitignore` needs to list `.env`.
+    ## What are you in the mood for today?
+    Try: `"coffee under $5"`, `"a cappuccino"`, or `"tea"`
     """)
     return
 
@@ -82,14 +74,6 @@ def _(mo, os):
     return MODEL, client
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **The database.** Every query goes through `ask`, which opens `database.duckdb` only to read, runs one query with its parameters, and closes the file again.
-    """)
-    return
-
-
 @app.cell
 def _(duckdb, mo):
     database = mo.notebook_dir() / "database.duckdb"
@@ -99,14 +83,6 @@ def _(duckdb, mo):
             return _con.sql(sql, params=params).pl()
 
     return (ask,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **The AI step.** Instructions ask the model for JSON with two keys: `product_keyword`, required, and `max_price`, a number or null. `text_of` reads the reply's text, and `read_json` turns it into a dictionary.
-    """)
-    return
 
 
 @app.cell
@@ -144,14 +120,6 @@ def _(MODEL, client, json):
     return (ask_for_values,)
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Checking the values.** `product_keyword` must be text. `max_price` must be a number or missing/null; anything else is a problem. `check_values` returns a list of problems, and an empty list means the reply can be used.
-    """)
-    return
-
-
 @app.cell
 def _():
     def check_values(values):
@@ -170,14 +138,6 @@ def _():
     return (check_values,)
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **The query.** `ILIKE` with `%` matches the keyword anywhere in the product's name or category, case-insensitively. `JOIN` keeps only products that have a nutrition match. Every value from the student's sentence goes in as a `?` parameter, never built into the SQL text.
-    """)
-    return
-
-
 @app.cell
 def _(ask):
     def find_products(keyword, max_price):
@@ -188,12 +148,12 @@ def _(ask):
                 SELECT p.name,
                        p.price,
                        p.category,
-                       n.calories,
-                       n.sugar_g,
-                       n.caffeine_mg,
-                       n.serving_size
+                       coalesce(n.calories::VARCHAR, 'Unavailable') AS calories,
+                       coalesce(n.sugar_g::VARCHAR, 'Unavailable') AS sugar_g,
+                       coalesce(n.caffeine_mg::VARCHAR, 'Unavailable') AS caffeine_mg,
+                       coalesce(n.serving_size, 'Unavailable') AS serving_size
                 FROM products AS p
-                JOIN nutrition_facts AS n ON n.product_id = p.product_id
+                LEFT JOIN nutrition_facts AS n ON n.product_id = p.product_id
                 WHERE p.name ILIKE ? OR p.category ILIKE ?
                 ORDER BY p.price
                 """,
@@ -205,12 +165,12 @@ def _(ask):
                 SELECT p.name,
                        p.price,
                        p.category,
-                       n.calories,
-                       n.sugar_g,
-                       n.caffeine_mg,
-                       n.serving_size
+                       coalesce(n.calories::VARCHAR, 'Unavailable') AS calories,
+                       coalesce(n.sugar_g::VARCHAR, 'Unavailable') AS sugar_g,
+                       coalesce(n.caffeine_mg::VARCHAR, 'Unavailable') AS caffeine_mg,
+                       coalesce(n.serving_size, 'Unavailable') AS serving_size
                 FROM products AS p
-                JOIN nutrition_facts AS n ON n.product_id = p.product_id
+                LEFT JOIN nutrition_facts AS n ON n.product_id = p.product_id
                 WHERE (p.name ILIKE ? OR p.category ILIKE ?)
                   AND p.price <= ?
                 ORDER BY p.price
@@ -219,14 +179,6 @@ def _(ask):
             )
 
     return (find_products,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **The whole step.** The sentence goes to the model, the reply is read and checked, and only then do the values reach the query.
-    """)
-    return
 
 
 @app.cell
@@ -239,16 +191,6 @@ def _(ask_for_values, check_values, find_products):
         return find_products(values.get("product_keyword"), values.get("max_price"))
 
     return (find,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Try it
-
-    Type a sentence and press the button.
-    """)
-    return
 
 
 @app.cell
@@ -267,6 +209,14 @@ def _(mo):
 def _(find, mo, search_button, sentence_box):
     mo.stop(not search_button.value, "Click the button to search.")
     find(sentence_box.value)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    *Nutrition information is shown when a reliable USDA match is available.*
+    """)
     return
 
 
