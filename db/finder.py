@@ -39,7 +39,24 @@ def _(mo):
     mo.md(r"""
     # Welcome to Babson Bean Café ☕
     **Find the right pick for your mood and budget.**
+    """)
+    return
 
+
+@app.cell
+def _(duckdb, mo):
+    database = mo.notebook_dir() / "database.duckdb"
+
+    def ask(sql, params=None):
+        with duckdb.connect(database, read_only=True) as _con:
+            return _con.sql(sql, params=params).pl()
+
+    return (ask,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## What are you in the mood for today?
     Try: `"coffee under $5"`, `"a cappuccino"`, or `"tea"`
     """)
@@ -72,17 +89,6 @@ def _(mo, os):
     )
     "The client is ready."
     return MODEL, client
-
-
-@app.cell
-def _(duckdb, mo):
-    database = mo.notebook_dir() / "database.duckdb"
-
-    def ask(sql, params=None):
-        with duckdb.connect(database, read_only=True) as _con:
-            return _con.sql(sql, params=params).pl()
-
-    return (ask,)
 
 
 @app.cell
@@ -216,6 +222,103 @@ def _(find, mo, search_button, sentence_box):
 def _(mo):
     mo.md(r"""
     *Nutrition information is shown when a reliable USDA match is available.*
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""## Explore the Menu""")
+    return
+
+
+@app.cell
+def _(ask):
+    ask("""
+        SELECT p.name AS "Product",
+               p.category AS "Category",
+               p.price AS "Price"
+        FROM products AS p
+        WHERE p.is_available
+        ORDER BY p.category, p.price
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""## Options Under $5""")
+    return
+
+
+@app.cell
+def _(ask):
+    ask("""
+        SELECT p.name AS "Product",
+               p.category AS "Category",
+               p.price AS "Price"
+        FROM products AS p
+        WHERE p.is_available AND p.price < 5
+        ORDER BY p.price
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Most Ordered Coffees This Week ☕
+    *Based on the latest 7 days of simulated café orders.*
+    """)
+    return
+
+
+@app.cell
+def _(ask):
+    # The 7th calendar day back from as_of, so the window holds exactly 7 dates.
+    as_of = ask("SELECT max(ordered_at)::DATE AS as_of FROM orders")["as_of"][0]
+    return (as_of,)
+
+
+@app.cell
+def _(as_of, ask):
+    ask(
+        """
+        SELECT p.name AS "Product",
+               sum(ol.quantity) AS "Units Ordered"
+        FROM order_lines AS ol
+        JOIN orders AS o ON o.order_id = ol.order_id
+        JOIN products AS p ON p.product_id = ol.product_id
+        WHERE p.category = 'coffee'
+          AND o.ordered_at >= ? - INTERVAL 6 DAY
+        GROUP BY p.name
+        ORDER BY "Units Ordered" DESC
+        LIMIT 5
+        """,
+        [as_of],
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Nutrition at a Glance
+    *Nutrition information is based on matched USDA FoodData Central entries.*
+    """)
+    return
+
+
+@app.cell
+def _(ask):
+    ask("""
+        SELECT p.name AS "Product",
+               n.calories AS "Calories",
+               n.sugar_g AS "Sugar (g)",
+               n.caffeine_mg AS "Caffeine (mg)"
+        FROM products AS p
+        JOIN nutrition_facts AS n ON n.product_id = p.product_id
+        ORDER BY p.category, p.price
     """)
     return
 
