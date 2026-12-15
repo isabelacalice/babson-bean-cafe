@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.14.*"
 
 [[package]]
@@ -648,6 +648,11 @@ recommended = [
     { name = "sqlglot", extra = ["c"] },
     { name = "uv" },
 ]
+sql = [
+    { name = "duckdb" },
+    { name = "polars", extra = ["pyarrow"] },
+    { name = "sqlglot", extra = ["c"] },
+]
 
 [[package]]
 name = "marimo-lens"
@@ -889,14 +894,14 @@ name = "project"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "marimo", extra = ["recommended"] },
+    { name = "marimo", extra = ["recommended", "sql"] },
     { name = "python-dotenv" },
     { name = "requests" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "marimo", extras = ["recommended"] },
+    { name = "marimo", extras = ["recommended", "sql"] },
     { name = "python-dotenv" },
     { name = "requests" },
 ]
