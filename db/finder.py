@@ -62,13 +62,14 @@ def _(mo, os):
         not _gitignore.exists() or ".env" not in _gitignore.read_text().split(),
         "Add the line .env to .gitignore in the root folder and commit it.",
     )
-    mo.stop(not _env_file.exists(), "Make .env in the root folder with OPENROUTER_API_KEY.")
     from dotenv import load_dotenv
 
-    load_dotenv(_env_file, override=True)
+    # On Render, .env does not exist; OPENROUTER_API_KEY comes from the dashboard instead.
+    if _env_file.exists():
+        load_dotenv(_env_file, override=True)
     mo.stop(
         not os.environ.get("OPENROUTER_API_KEY"),
-        "Add the line OPENROUTER_API_KEY=... to .env.",
+        "Set OPENROUTER_API_KEY, either in .env locally or as an environment variable.",
     )
     import anthropic
 
