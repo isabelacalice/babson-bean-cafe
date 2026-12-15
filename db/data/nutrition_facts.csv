@@ -1,0 +1,10 @@
+product_id,fdc_id,food_name,calories,sugar_g,caffeine_mg,serving_size
+1,2710375,"Coffee, brewed",2.4,0.0,96.0,1 cup (8 fl oz)
+3,2710472,"Coffee, Cappuccino",64.8,5.9,86.4,1 cup (8 fl oz)
+6,171917,"Beverages, tea, green, brewed, regular",2.45,0.0,29.4,1 cup
+9,2710517,"Tea, iced, brewed, black, unsweetened",3.6,0.0,72.0,1 small drink (12 fl oz)
+11,172765,"Muffins, blueberry, commercially prepared (Includes mini-muffins)",423.75,35.56,0.0,1 medium muffin
+12,2707678,Croissant,231.42,6.44,0.0,1 medium croissant
+16,2710708,"Water, bottled, plain",0.0,0.0,0.0,1 bottle (16.9 fl oz)
+17,169098,"Orange juice, raw (Includes foods for USDA's Food Distribution Program)",111.6,20.83,0.0,1 cup
+18,167542,"Snacks, granola bars, hard, plain",131.88,8.0,0.0,1 bar (1 oz)
