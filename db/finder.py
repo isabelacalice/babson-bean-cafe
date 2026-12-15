@@ -75,7 +75,7 @@ def _(mo, os):
 
     MODEL = "deepseek/deepseek-v4.1-flash-1017"
     client = anthropic.Anthropic(
-        api_key=os.environ["OPENROUTER_API_KEY"],
+        auth_token=os.environ["OPENROUTER_API_KEY"],
         base_url="https://openrouter.ai/api",
     )
     "The client is ready."
