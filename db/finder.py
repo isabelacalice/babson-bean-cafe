@@ -281,8 +281,8 @@ def _(mo):
 
 
 @app.cell
-def _(ask):
-    ask("""
+def _(ask, mo):
+    options_under_5 = ask("""
         SELECT p.name AS "Product",
                p.category AS "Category",
                p.price AS "Price"
@@ -290,6 +290,10 @@ def _(ask):
         WHERE p.is_available AND p.price < 5
         ORDER BY p.price
     """)
+    mo.vstack([
+        mo.md(f"**{options_under_5.height}** options available under $5"),
+        options_under_5,
+    ])
     return
 
 
