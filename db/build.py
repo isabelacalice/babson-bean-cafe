@@ -37,7 +37,7 @@ def _(mo):
 
     This notebook builds `database.duckdb` from nothing every time it runs, from the CSV files in `data/`.
 
-    `products` comes from the Babson Bean Café database project. `nutrition_facts` is new, and holds real nutrition data from USDA FoodData Central once `fetch_nutrition.py` has loaded it into `data/nutrition_facts.csv`; until then, it is created empty.
+    `products` comes from the Babson Bean Café database project. `nutrition_facts` is new, and holds real nutrition data from USDA FoodData Central once `fetch_nutrition.py` has loaded it into `data/nutrition_facts.csv`; until then, it is created empty. `orders` and `order_lines` come from `make_orders.py`, which simulates past sales for the "Most Ordered Coffees" section.
     """)
     return
 
@@ -53,11 +53,14 @@ def _(mo, pl):
             "product_id,fdc_id,food_name,calories,sugar_g,caffeine_mg,serving_size\n"
         )
     nutrition_facts_rows = pl.read_csv(_nutrition_file, null_values=[""])
-    return nutrition_facts_rows, products_rows
+
+    orders_rows = pl.read_csv(_data_folder / "orders.csv", null_values=[""])
+    order_lines_rows = pl.read_csv(_data_folder / "order_lines.csv")
+    return nutrition_facts_rows, order_lines_rows, orders_rows, products_rows
 
 
 @app.cell
-def _(duckdb, mo, nutrition_facts_rows, products_rows):
+def _(duckdb, mo, nutrition_facts_rows, order_lines_rows, orders_rows, products_rows):
     _file = mo.notebook_dir() / "database.duckdb"
     _file.unlink(missing_ok=True)
 
@@ -84,9 +87,29 @@ def _(duckdb, mo, nutrition_facts_rows, products_rows):
                 serving_size VARCHAR
             )
         """)
+        # member_id has no members table here, so it is kept as plain data, not a foreign key.
+        _con.execute("""
+            CREATE TABLE orders (
+                order_id   INTEGER PRIMARY KEY,
+                member_id  INTEGER,
+                ordered_at TIMESTAMP NOT NULL,
+                channel    VARCHAR NOT NULL CHECK (channel IN ('counter', 'app'))
+            )
+        """)
+        _con.execute("""
+            CREATE TABLE order_lines (
+                order_line_id INTEGER PRIMARY KEY,
+                order_id      INTEGER NOT NULL REFERENCES orders(order_id),
+                product_id    INTEGER NOT NULL REFERENCES products(product_id),
+                quantity      INTEGER NOT NULL CHECK (quantity > 0),
+                price_charged DECIMAL(10,2) NOT NULL CHECK (price_charged >= 0)
+            )
+        """)
 
         _con.execute("INSERT INTO products SELECT * FROM products_rows")
         _con.execute("INSERT INTO nutrition_facts SELECT * FROM nutrition_facts_rows")
+        _con.execute("INSERT INTO orders SELECT * FROM orders_rows")
+        _con.execute("INSERT INTO order_lines SELECT * FROM order_lines_rows")
 
     database = _file
     database.name
@@ -115,7 +138,7 @@ def _(mo):
     mo.md(r"""
     ## Row Counts
 
-    *Expected: 20 products. `nutrition_facts` is 0 until the USDA fetch step runs.*
+    *Expected: 20 products. `nutrition_facts` is 0 until the USDA fetch step runs. `orders` and `order_lines` are the copied simulated data.*
     """)
     return
 
@@ -125,6 +148,8 @@ def _(ask):
     ask("""
         SELECT 'products' AS table_name, count(*) AS rows FROM products
         UNION ALL SELECT 'nutrition_facts', count(*) FROM nutrition_facts
+        UNION ALL SELECT 'orders', count(*) FROM orders
+        UNION ALL SELECT 'order_lines', count(*) FROM order_lines
     """)
     return
 
