@@ -151,15 +151,10 @@ def _(ask):
         if max_price is None:
             return ask(
                 """
-                SELECT p.name,
-                       p.price,
-                       p.category,
-                       coalesce(n.calories::VARCHAR, 'Unavailable') AS calories,
-                       coalesce(n.sugar_g::VARCHAR, 'Unavailable') AS sugar_g,
-                       coalesce(n.caffeine_mg::VARCHAR, 'Unavailable') AS caffeine_mg,
-                       coalesce(n.serving_size, 'Unavailable') AS serving_size
+                SELECT p.name AS "Product",
+                       p.price AS "Price",
+                       p.category AS "Category"
                 FROM products AS p
-                LEFT JOIN nutrition_facts AS n ON n.product_id = p.product_id
                 WHERE p.name ILIKE ? OR p.category ILIKE ?
                 ORDER BY p.price
                 """,
@@ -168,15 +163,10 @@ def _(ask):
         else:
             return ask(
                 """
-                SELECT p.name,
-                       p.price,
-                       p.category,
-                       coalesce(n.calories::VARCHAR, 'Unavailable') AS calories,
-                       coalesce(n.sugar_g::VARCHAR, 'Unavailable') AS sugar_g,
-                       coalesce(n.caffeine_mg::VARCHAR, 'Unavailable') AS caffeine_mg,
-                       coalesce(n.serving_size, 'Unavailable') AS serving_size
+                SELECT p.name AS "Product",
+                       p.price AS "Price",
+                       p.category AS "Category"
                 FROM products AS p
-                LEFT JOIN nutrition_facts AS n ON n.product_id = p.product_id
                 WHERE (p.name ILIKE ? OR p.category ILIKE ?)
                   AND p.price <= ?
                 ORDER BY p.price
@@ -221,8 +211,47 @@ def _(find, mo, search_button, sentence_box):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    *Nutrition information is shown when a reliable USDA match is available.*
+    ## Customer Favorites This Week ☕
+    *Based on simulated café orders.*
     """)
+    return
+
+
+@app.cell
+def _(ask):
+    # The 7th calendar day back from as_of, so the window holds exactly 7 dates.
+    as_of = ask("SELECT max(ordered_at)::DATE AS as_of FROM orders")["as_of"][0]
+    return (as_of,)
+
+
+@app.cell
+def _(as_of, ask):
+    favorites_result = ask(
+        """
+        SELECT p.name AS name,
+               sum(ol.quantity) AS units
+        FROM order_lines AS ol
+        JOIN orders AS o ON o.order_id = ol.order_id
+        JOIN products AS p ON p.product_id = ol.product_id
+        WHERE p.category = 'coffee'
+          AND o.ordered_at >= ? - INTERVAL 6 DAY
+        GROUP BY p.name
+        ORDER BY units DESC, p.name
+        LIMIT 5
+        """,
+        [as_of],
+    )
+    return (favorites_result,)
+
+
+@app.cell
+def _(favorites_result, mo):
+    _lines = []
+    _rank = 1
+    for _row in favorites_result.iter_rows(named=True):
+        _lines.append(f"{_rank}. {_row['name']}")
+        _rank = _rank + 1
+    mo.md("\n".join(_lines))
     return
 
 
@@ -261,42 +290,6 @@ def _(ask):
         WHERE p.is_available AND p.price < 5
         ORDER BY p.price
     """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Most Ordered Coffees This Week ☕
-    *Based on the latest 7 days of simulated café orders.*
-    """)
-    return
-
-
-@app.cell
-def _(ask):
-    # The 7th calendar day back from as_of, so the window holds exactly 7 dates.
-    as_of = ask("SELECT max(ordered_at)::DATE AS as_of FROM orders")["as_of"][0]
-    return (as_of,)
-
-
-@app.cell
-def _(as_of, ask):
-    ask(
-        """
-        SELECT p.name AS "Product",
-               sum(ol.quantity) AS "Units Ordered"
-        FROM order_lines AS ol
-        JOIN orders AS o ON o.order_id = ol.order_id
-        JOIN products AS p ON p.product_id = ol.product_id
-        WHERE p.category = 'coffee'
-          AND o.ordered_at >= ? - INTERVAL 6 DAY
-        GROUP BY p.name
-        ORDER BY "Units Ordered" DESC
-        LIMIT 5
-        """,
-        [as_of],
-    )
     return
 
 
