@@ -4,6 +4,7 @@
 #     "marimo[sql]",
 #     "duckdb",
 #     "polars",
+#     "altair",
 #     "anthropic",
 #     "python-dotenv",
 # ]
@@ -29,15 +30,16 @@ def _():
     import json
     import os
 
+    import altair as alt
     import duckdb
 
-    return duckdb, json, os
+    return alt, duckdb, json, os
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # Welcome to Babson Bean Café ☕
+    # Babson Bean Café ☕
     **Find the right pick for your mood and budget.**
     """)
     return
@@ -211,10 +213,31 @@ def _(find, mo, search_button, sentence_box):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Customer Favorites This Week ☕
-    *Based on simulated café orders.*
+    ## Menu at a Glance
     """)
     return
+
+
+@app.cell
+def _(ask):
+    menu_items_count = ask("SELECT count(*) AS c FROM products WHERE is_available")["c"][0]
+    category_count = ask(
+        "SELECT count(DISTINCT category) AS c FROM products WHERE is_available"
+    )["c"][0]
+    usda_match_count = ask("SELECT count(*) AS c FROM nutrition_facts")["c"][0]
+    return category_count, menu_items_count, usda_match_count
+
+
+@app.cell
+def _(ask):
+    under5_result = ask("""
+        SELECT p.name AS "Product",
+               p.price AS "Price"
+        FROM products AS p
+        WHERE p.is_available AND p.price < 5
+        ORDER BY p.price
+    """)
+    return (under5_result,)
 
 
 @app.cell
@@ -245,6 +268,35 @@ def _(as_of, ask):
 
 
 @app.cell
+def _(
+    category_count,
+    favorites_result,
+    menu_items_count,
+    mo,
+    under5_result,
+    usda_match_count,
+):
+    mo.vstack([
+        mo.md(f"**{menu_items_count}**\n\nMenu Items\n\n*Across {category_count} categories*"),
+        mo.md(f"**{under5_result.height}**\n\nUnder $5\n\n*Budget-friendly options*"),
+        mo.md(f"**{usda_match_count}**\n\nUSDA Matches\n\n*Real nutrition matches*"),
+        mo.md(
+            f"**{favorites_result.height}**\n\nCustomer Favorites\n\n*Latest simulated week*"
+        ),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Customer Favorites This Week ☕
+    *Based on simulated café orders.*
+    """)
+    return
+
+
+@app.cell
 def _(favorites_result, mo):
     _lines = []
     _rank = 1
@@ -257,13 +309,49 @@ def _(favorites_result, mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Explore the Menu""")
+    mo.md(r"""
+    ## Caffeine Guide ⚡
+    *Compare caffeine levels before you choose.*
+    """)
     return
 
 
 @app.cell
 def _(ask):
-    ask("""
+    caffeine_result = ask("""
+        SELECT p.name AS "Product",
+               n.caffeine_mg AS "Caffeine (mg)"
+        FROM products AS p
+        JOIN nutrition_facts AS n ON n.product_id = p.product_id
+        WHERE n.caffeine_mg > 0
+        ORDER BY n.caffeine_mg DESC
+    """)
+    return (caffeine_result,)
+
+
+@app.cell
+def _(alt, caffeine_result, mo):
+    mo.ui.altair_chart(
+        caffeine_result.plot.bar(
+            y=alt.Y("Product", sort="-x", title="Product"),
+            x=alt.X("Caffeine (mg)", title="Caffeine (mg)"),
+        ).properties(title="Caffeine by menu item")
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Explore the Menu
+    *Browse café options by category.*
+    """)
+    return
+
+
+@app.cell
+def _(ask):
+    menu_result = ask("""
         SELECT p.name AS "Product",
                p.category AS "Category",
                p.price AS "Price"
@@ -271,28 +359,42 @@ def _(ask):
         WHERE p.is_available
         ORDER BY p.category, p.price
     """)
+    return (menu_result,)
+
+
+@app.cell
+def _(menu_result, mo):
+    _icon_by_category = {
+        "coffee": "☕ Coffee",
+        "tea": "🍵 Tea",
+        "food": "🥐 Food",
+        "other": "🥤 Other",
+    }
+    _blocks = []
+    for _category, _label in _icon_by_category.items():
+        _lines = [f"**{_label}**"]
+        for _row in menu_result.iter_rows(named=True):
+            if _row["Category"] == _category:
+                _lines.append(f"{_row['Product']} — ${_row['Price']:.2f}")
+        _blocks.append(mo.md("\n\n".join(_lines)))
+    mo.vstack(_blocks)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Options Under $5""")
+    mo.md(r"""## Budget-Friendly Picks 💚""")
     return
 
 
 @app.cell
-def _(ask, mo):
-    options_under_5 = ask("""
-        SELECT p.name AS "Product",
-               p.category AS "Category",
-               p.price AS "Price"
-        FROM products AS p
-        WHERE p.is_available AND p.price < 5
-        ORDER BY p.price
-    """)
+def _(mo, under5_result):
+    _lines = []
+    for _row in under5_result.iter_rows(named=True):
+        _lines.append(f"{_row['Product']} — ${_row['Price']:.2f}")
     mo.vstack([
-        mo.md(f"**{options_under_5.height}** options available under $5"),
-        options_under_5,
+        mo.md(f"**{under5_result.height}** options available under $5"),
+        mo.md("\n\n".join(_lines)),
     ])
     return
 
