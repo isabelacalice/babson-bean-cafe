@@ -210,24 +210,6 @@ def _(find, mo, search_button, sentence_box):
     return
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Menu at a Glance
-    """)
-    return
-
-
-@app.cell
-def _(ask):
-    menu_items_count = ask("SELECT count(*) AS c FROM products WHERE is_available")["c"][0]
-    category_count = ask(
-        "SELECT count(DISTINCT category) AS c FROM products WHERE is_available"
-    )["c"][0]
-    usda_match_count = ask("SELECT count(*) AS c FROM nutrition_facts")["c"][0]
-    return category_count, menu_items_count, usda_match_count
-
-
 @app.cell
 def _(ask):
     under5_result = ask("""
@@ -265,26 +247,6 @@ def _(as_of, ask):
         [as_of],
     )
     return (favorites_result,)
-
-
-@app.cell
-def _(
-    category_count,
-    favorites_result,
-    menu_items_count,
-    mo,
-    under5_result,
-    usda_match_count,
-):
-    mo.vstack([
-        mo.md(f"**{menu_items_count}**\n\nMenu Items\n\n*Across {category_count} categories*"),
-        mo.md(f"**{under5_result.height}**\n\nUnder $5\n\n*Budget-friendly options*"),
-        mo.md(f"**{usda_match_count}**\n\nUSDA Matches\n\n*Real nutrition matches*"),
-        mo.md(
-            f"**{favorites_result.height}**\n\nCustomer Favorites\n\n*Latest simulated week*"
-        ),
-    ])
-    return
 
 
 @app.cell(hide_code=True)
