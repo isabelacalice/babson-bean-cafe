@@ -1,6 +1,6 @@
 product_id,name,category,price,cost,is_available
 1,Drip Coffee,coffee,2.95,0.87,True
-2,Latte,coffee,4.95,0.97,True
+2,Latte,coffee,5.25,0.97,True
 3,Cappuccino,coffee,4.25,0.48,True
 4,Americano,coffee,3.49,1.1,True
 5,Cold Brew,coffee,5.49,0.4,True
@@ -8,12 +8,12 @@ product_id,name,category,price,cost,is_available
 7,Chai Latte,tea,3.45,0.44,True
 8,Earl Grey,tea,2.95,0.7,True
 9,Iced Tea,tea,3.49,0.67,True
-10,Matcha Latte,tea,4.49,1.13,True
+10,Matcha Latte,tea,5.25,1.13,True
 11,Blueberry Muffin,food,3.95,2.21,True
 12,Croissant,food,2.95,1.24,True
-13,Bagel with Cream Cheese,food,4.49,2.08,True
+13,Bagel with Cream Cheese,food,5.25,2.08,True
 14,Avocado Toast,food,5.95,1.13,True
-15,Breakfast Sandwich,food,4.95,1.25,True
+15,Breakfast Sandwich,food,5.49,1.25,True
 16,Bottled Water,other,1.95,0.83,True
 17,Orange Juice,other,3.45,0.64,True
 18,Granola Bar,other,1.99,0.94,True
