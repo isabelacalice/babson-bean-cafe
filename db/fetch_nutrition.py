@@ -43,7 +43,11 @@ for match in MATCHES:
     food = reply.json()
 
     calories_per_100g = None
+    protein_per_100g = None
+    carbohydrates_per_100g = None
+    total_fat_per_100g = None
     sugar_per_100g = None
+    sodium_per_100g = None
     caffeine_per_100g = None
     for nutrient in food["foodNutrients"]:
         name = nutrient["nutrient"]["name"]
@@ -52,40 +56,58 @@ for match in MATCHES:
         # Only a direct kcal value is used; no unit conversion is done.
         if name == "Energy" and unit == "kcal":
             calories_per_100g = amount
+        if name == "Protein":
+            protein_per_100g = amount
+        if name == "Carbohydrate, by difference":
+            carbohydrates_per_100g = amount
+        if name == "Total lipid (fat)":
+            total_fat_per_100g = amount
         if name in ["Total Sugars", "Sugars, Total"]:
             sugar_per_100g = amount
+        if name == "Sodium, Na":
+            sodium_per_100g = amount
         if name == "Caffeine":
             caffeine_per_100g = amount
 
     grams = match["serving_grams"]
 
-    if calories_per_100g is None:
-        calories = None
-    else:
-        calories = round(calories_per_100g * grams / 100, 2)
+    def per_serving(per_100g):
+        if per_100g is None:
+            return None
+        return round(per_100g * grams / 100, 2)
 
-    if sugar_per_100g is None:
-        sugar_g = None
-    else:
-        sugar_g = round(sugar_per_100g * grams / 100, 2)
-
-    if caffeine_per_100g is None:
-        caffeine_mg = None
-    else:
-        caffeine_mg = round(caffeine_per_100g * grams / 100, 2)
+    calories = per_serving(calories_per_100g)
+    protein_g = per_serving(protein_per_100g)
+    carbohydrates_g = per_serving(carbohydrates_per_100g)
+    total_fat_g = per_serving(total_fat_per_100g)
+    sugar_g = per_serving(sugar_per_100g)
+    sodium_mg = per_serving(sodium_per_100g)
+    caffeine_mg = per_serving(caffeine_per_100g)
 
     rows.append({
         "product_id": match["product_id"],
         "fdc_id": match["fdc_id"],
         "food_name": food["description"],
-        "calories": calories,
-        "sugar_g": sugar_g,
-        "caffeine_mg": caffeine_mg,
         "serving_size": match["serving_text"],
+        "calories": calories,
+        "protein_g": protein_g,
+        "carbohydrates_g": carbohydrates_g,
+        "total_fat_g": total_fat_g,
+        "sugar_g": sugar_g,
+        "sodium_mg": sodium_mg,
+        "caffeine_mg": caffeine_mg,
     })
-    print(match["product_id"], "|", food["description"], "|", calories, "cal |", sugar_g, "g sugar |", caffeine_mg, "mg caffeine")
+    print(
+        match["product_id"], "|", food["description"], "|", calories, "cal |",
+        protein_g, "g protein |", carbohydrates_g, "g carbs |", total_fat_g, "g fat |",
+        sugar_g, "g sugar |", sodium_mg, "mg sodium |", caffeine_mg, "mg caffeine",
+    )
 
-fieldnames = ["product_id", "fdc_id", "food_name", "calories", "sugar_g", "caffeine_mg", "serving_size"]
+fieldnames = [
+    "product_id", "fdc_id", "food_name", "serving_size",
+    "calories", "protein_g", "carbohydrates_g", "total_fat_g",
+    "sugar_g", "sodium_mg", "caffeine_mg",
+]
 with open("db/data/nutrition_facts.csv", "w", newline="") as csv_file:
     writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
     writer.writeheader()

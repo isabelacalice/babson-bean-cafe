@@ -50,7 +50,8 @@ def _(mo, pl):
     _nutrition_file = _data_folder / "nutrition_facts.csv"
     if not _nutrition_file.exists():
         _nutrition_file.write_text(
-            "product_id,fdc_id,food_name,calories,sugar_g,caffeine_mg,serving_size\n"
+            "product_id,fdc_id,food_name,serving_size,calories,protein_g,"
+            "carbohydrates_g,total_fat_g,sugar_g,sodium_mg,caffeine_mg\n"
         )
     nutrition_facts_rows = pl.read_csv(_nutrition_file, null_values=[""])
 
@@ -78,13 +79,17 @@ def _(duckdb, mo, nutrition_facts_rows, order_lines_rows, orders_rows, products_
         """)
         _con.execute("""
             CREATE TABLE nutrition_facts (
-                product_id   INTEGER PRIMARY KEY REFERENCES products(product_id),
-                fdc_id       INTEGER,
-                food_name    VARCHAR,
-                calories     DECIMAL(10,2),
-                sugar_g      DECIMAL(10,2),
-                caffeine_mg  DECIMAL(10,2),
-                serving_size VARCHAR
+                product_id       INTEGER PRIMARY KEY REFERENCES products(product_id),
+                fdc_id           INTEGER,
+                food_name        VARCHAR,
+                serving_size     VARCHAR,
+                calories         DECIMAL(10,2),
+                protein_g        DECIMAL(10,2),
+                carbohydrates_g  DECIMAL(10,2),
+                total_fat_g      DECIMAL(10,2),
+                sugar_g          DECIMAL(10,2),
+                sodium_mg        DECIMAL(10,2),
+                caffeine_mg      DECIMAL(10,2)
             )
         """)
         # member_id has no members table here, so it is kept as plain data, not a foreign key.

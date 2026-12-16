@@ -1,10 +1,10 @@
-product_id,fdc_id,food_name,calories,sugar_g,caffeine_mg,serving_size
-1,2710375,"Coffee, brewed",2.4,0.0,96.0,1 cup (8 fl oz)
-3,2710472,"Coffee, Cappuccino",64.8,5.9,86.4,1 cup (8 fl oz)
-6,171917,"Beverages, tea, green, brewed, regular",2.45,0.0,29.4,1 cup
-9,2710517,"Tea, iced, brewed, black, unsweetened",3.6,0.0,72.0,1 small drink (12 fl oz)
-11,172765,"Muffins, blueberry, commercially prepared (Includes mini-muffins)",423.75,35.56,0.0,1 medium muffin
-12,2707678,Croissant,231.42,6.44,0.0,1 medium croissant
-16,2710708,"Water, bottled, plain",0.0,0.0,0.0,1 bottle (16.9 fl oz)
-17,169098,"Orange juice, raw (Includes foods for USDA's Food Distribution Program)",111.6,20.83,0.0,1 cup
-18,167542,"Snacks, granola bars, hard, plain",131.88,8.0,0.0,1 bar (1 oz)
+product_id,fdc_id,food_name,serving_size,calories,protein_g,carbohydrates_g,total_fat_g,sugar_g,sodium_mg,caffeine_mg
+1,2710375,"Coffee, brewed",1 cup (8 fl oz),2.4,0.29,0.0,0.05,0.0,4.8,96.0
+3,2710472,"Coffee, Cappuccino",1 cup (8 fl oz),64.8,4.1,6.6,2.38,5.9,55.2,86.4
+6,171917,"Beverages, tea, green, brewed, regular",1 cup,2.45,0.54,0.0,0.0,0.0,2.45,29.4
+9,2710517,"Tea, iced, brewed, black, unsweetened",1 small drink (12 fl oz),3.6,0.0,1.08,0.0,0.0,10.8,72.0
+11,172765,"Muffins, blueberry, commercially prepared (Includes mini-muffins)",1 medium muffin,423.75,5.07,59.89,18.16,35.56,379.68,0.0
+12,2707678,Croissant,1 medium croissant,231.42,4.67,26.11,11.97,6.44,171.0,0.0
+16,2710708,"Water, bottled, plain",1 bottle (16.9 fl oz),0.0,0.0,0.0,0.0,0.0,10.14,0.0
+17,169098,"Orange juice, raw (Includes foods for USDA's Food Distribution Program)",1 cup,111.6,1.74,25.79,0.5,20.83,2.48,0.0
+18,167542,"Snacks, granola bars, hard, plain",1 bar (1 oz),131.88,2.83,18.03,5.54,8.0,82.32,0.0

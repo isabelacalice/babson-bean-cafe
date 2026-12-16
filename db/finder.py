@@ -374,8 +374,13 @@ def _(mo):
 def _(ask):
     ask("""
         SELECT p.name AS "Product",
+               n.serving_size AS "Serving Size",
                n.calories AS "Calories",
+               n.protein_g AS "Protein (g)",
+               n.carbohydrates_g AS "Carbs (g)",
+               n.total_fat_g AS "Fat (g)",
                n.sugar_g AS "Sugar (g)",
+               n.sodium_mg AS "Sodium (mg)",
                n.caffeine_mg AS "Caffeine (mg)"
         FROM products AS p
         JOIN nutrition_facts AS n ON n.product_id = p.product_id
