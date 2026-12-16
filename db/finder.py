@@ -332,14 +332,14 @@ def _(menu_result, mo):
         "food": "🥐 Food",
         "other": "🥤 Other",
     }
-    _blocks = []
+    _tabs = {}
     for _category, _label in _icon_by_category.items():
-        _lines = [f"**{_label}**"]
+        _lines = []
         for _row in menu_result.iter_rows(named=True):
             if _row["Category"] == _category:
-                _lines.append(f"{_row['Product']} — ${_row['Price']:.2f}")
-        _blocks.append(mo.md("\n\n".join(_lines)))
-    mo.vstack(_blocks)
+                _lines.append(f"**{_row['Product']}** — ${_row['Price']:.2f}")
+        _tabs[_label] = mo.md("  \n".join(_lines))
+    mo.ui.tabs(_tabs)
     return
 
 
