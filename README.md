@@ -32,7 +32,7 @@ Sri Turlapati, who is not in this course, tried the deployed product on Render (
 
 ## How I know these numbers are right
 
-The ["Options Under $5" cell](https://github.com/isabelacalice/babson-bean-cafe/blob/ed145361df292c526f03a4157aa3b113d76432de/db/finder.py#L283-L297) shows every available product priced under $5, and a customer sees the line "**18** options available under $5" directly above that table. The SQL query itself returns 18 products, the count is read off that same result with `.height` (a polars attribute taught in [notebooks/10-machine-learning.py](../OIM7510/notebooks/10-machine-learning.py) line 787), and nothing is hardcoded. I recomputed the same count in plain Python, with a loop over `products.csv` instead of SQL:
+The ["Budget-Friendly Picks" cell](https://github.com/isabelacalice/babson-bean-cafe/blob/e9ee7201ecc355198fb977ccab2412ef2eed7bda/db/finder.py#L386-L399) shows every available product priced under $5, and a customer sees the line "**14** options available under $5" directly above that table. The SQL query itself returns 14 products, the count is read off that same result with `.height` (a polars attribute taught in [notebooks/10-machine-learning.py](../OIM7510/notebooks/10-machine-learning.py) line 787), and nothing is hardcoded. I recomputed the same count in plain Python, with a loop over `products.csv` instead of SQL:
 
 ```python
 import csv
@@ -48,7 +48,7 @@ for product in products:
 count
 ```
 
-Both give 18. The SQL query's `WHERE p.is_available AND p.price < 5` and the Python loop's `if` check the same two conditions, so the number displayed to the customer, the SQL result, and the independent Python count all agree: 18.
+Both give 14. The SQL query's `WHERE p.is_available AND p.price < 5` and the Python loop's `if` check the same two conditions, so the number displayed to the customer, the SQL result, and the independent Python count all agree: 14.
 
 ## Your SQL join and your AI step
 
