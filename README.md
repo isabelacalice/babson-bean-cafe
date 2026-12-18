@@ -28,7 +28,7 @@ To run it locally instead:
 
 ## The person who tried it
 
-Sri Turlapati, who is not in this course, tried the deployed product on Render (https://babson-bean-cafe-amvi.onrender.com/). She searched for `"tea"` in the café finder, and the product returned the five tea options on the menu: Green Tea, Earl Grey, Chai Latte, Iced Tea, and Matcha Latte.
+Sri Turlapati, tried the deployed product on Render (https://babson-bean-cafe-amvi.onrender.com/). She searched for `"tea"` in the café finder, and the product returned the five tea options on the menu: Green Tea, Earl Grey, Chai Latte, Iced Tea, and Matcha Latte.
 
 ## How I know these numbers are right
 
